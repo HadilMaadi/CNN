@@ -1,4 +1,9 @@
 // Convolutional Neural Network (CNN)
+#include <stdio.h>
+#include "cnn.h"
+
+
+
 
 //lecture et stockage de l'image MNIST dans un tableau 2D de taille 28x28
 void lecture_mnist(){
