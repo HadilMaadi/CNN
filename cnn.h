@@ -38,7 +38,4 @@ void test () ;
 
 
 
-
-
-
 #endif /* CNN_H */
