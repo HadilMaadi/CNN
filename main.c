@@ -3,6 +3,8 @@
 #include "cnn.h"
 
 
+// à plus grande échelle 
+// (Note : quand tu passeras ensuite à l'apprentissage complet sur les 60 000 images, il te suffira d'allouer un grand tableau image *dataset = malloc(60000 * sizeof(image)); et de mettre read_training_image(i, &dataset[i]); dans une boucle for entre open_training_files() et close_training_files()
 
 
 int main(){
@@ -20,4 +22,6 @@ int main(){
         // ASCII en float
         input[i] = (float)img.imgbuf[i] / 255.0f ; 
     }
+
+    close_training_files();
 }

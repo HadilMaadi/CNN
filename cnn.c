@@ -7,24 +7,32 @@
 
 //lecture et stockage de l'image MNIST dans un tableau 2D de taille 28x28
 void lecture_mnist(){
-
+//utilité je sais pas
 
 }
 
 
 // création de n filtre de convolution à tester sur l'image d'entrée 
-void convolution_layer(int n, int W,unsigned int X,int h, int w, int b){
-    
+void conv2D_forward(int n, int noyau_conv,unsigned int image_entree,int hauteur, int poids, int biais){
 
 }
 
 // fonction d'activation ReLU (Rectified Linear Unit)
-void relu (int x){
-    if (x < 0){
-        x = 0;
+float reLU_forward(float x){
+    if (x < 0.0f){
+        x = 0.0f;
     }
     return x;
 }
+
+float reLU_backward(float x){
+    if (x < 0.0f){
+        x = 0.0f;
+    }
+    return x;
+}
+
+
 
 //reduction de dimension 
 void max_pooling(int h, int w, int b){
@@ -37,9 +45,9 @@ void flatten (){
 }
 
 // couche dense du réseau de neurones
-void dense_layer(){
+float dense_layer(){
 
-    int flat[1600];
+    float flat[1600];
 
 }
 
