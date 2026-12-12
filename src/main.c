@@ -1,7 +1,9 @@
 
 #include "load_mnist.h"
-#include "cnn.h"
-
+#include "train_cnn.h"
+#include "conv.h"
+#include "max_pooling.h"
+#include "dense.h"
 
 // à plus grande échelle 
 // (Note : quand tu passeras ensuite à l'apprentissage complet sur les 60 000 images, il te suffira d'allouer un grand tableau image *dataset = malloc(60000 * sizeof(image)); et de mettre read_training_image(i, &dataset[i]); dans une boucle for entre open_training_files() et close_training_files()

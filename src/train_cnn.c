@@ -1,6 +1,6 @@
 // Convolutional Neural Network (CNN)
 #include <stdio.h>
-#include "cnn.h"
+#include "train_cnn.h"
 
 
 
@@ -11,11 +11,6 @@ void lecture_mnist(){
 
 }
 
-
-// création de n filtre de convolution à tester sur l'image d'entrée 
-void conv2D_forward(int n, int noyau_conv,unsigned int image_entree,int hauteur, int poids, int biais){
-
-}
 
 // fonction d'activation ReLU (Rectified Linear Unit)
 float reLU_forward(float x){

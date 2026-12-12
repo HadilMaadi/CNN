@@ -11,7 +11,7 @@
 typedef struct image{
     unsigned char imgbuf[__SIZE_IMAGE*__SIZE_IMAGE];
     unsigned char label;
-}image;
+} image;
 
 void endianness();
 void close_training_files();
