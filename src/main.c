@@ -24,4 +24,6 @@ int main(){
     }
 
     close_training_files();
+
+    return 0 ;
 }
