@@ -17,16 +17,8 @@ void lecture_mnist() ;
 
 
 
-// fonction d'activation ReLU (Rectified Linear Unit)
-float reLU_forward(float x);
-
-float reLU_backward(float x) ; //peut-être faire passer le gradient en paramètre
 
 
-
-
-// aplatissage tableau 2D en tableau 1D
-void flatten () ; 
 
 
 // etape d'apprentissage du réseau de --> 60 000 images du dataset MNIST
