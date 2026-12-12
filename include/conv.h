@@ -1,44 +1,40 @@
 #ifndef CONV_H
 #define CONV_H
 
+//taper l'index d'un pixel dans le tableau 1D de l'image MNIST
+#define INDEX(ligne, colonne) ((ligne) * LARGEUR_IMAGE + (colonne))
 
-//dimension de l'image MNIST
-#define LARGEUR_IMAGE 28
-#define HAUTEUR_IMAGE 28
-
-//dimension du filtre de convolution
-#define FILTER_SIZE 3
-
-//indice pour accéder à un pixel de l'image MNIST
-#define INDEX(ligne, colonne) ((ligne) * LARGEUR_IMAGE + (colonne)) ; 
 
 // création de n filtre de convolution à tester sur l'image d'entrée 
-void conv2D_forward(
-    const float *input, // image d'entrée (taille : input_h x input_w x input_channels)
-    float *output, // image de sortie (taille : output_h x output_w x output_channels)
-    const float *weights, // poids du filtre de convolution
-    const float *biases, // biais du filtre de convolution
-    int input_h, // hauteur de l'image d'entrée
-    int input_w, // largeur de l'image d'entrée
-    int input_channels, // nombre de canaux de l'image d'entrée
-    int output_channels, // nombre de canaux de l'image de sortie
-    int kernel_size ); // taille du filtre de convolution (3x3)
+typedef struct {
 
-void conv2D_backward(
-     const float *input,
-    const float *weights,
-    const float *grad_output, // gradients de l'image de sortie
-    float *grad_input, // gradients de l'image d'entrée
-    float *grad_weights, // gradients des poids
-    float *grad_biases, // gradients des biais
-    int input_h, //hauteur de l'image d'entrée
-    int input_w,//largeur de l'image d'entrée
-    int input_channels, //nb canaux de l'image d'entrée
-    int output_channels, //nb canaux de l'image de sortie
-    int kernel_size //taille du filtre 
-);
+    // Configuration
+    int hauteur_entree; //ex : 28
+    int largeur_entree; //ex : 28
+    int canaux_entree; //ex: 1 
 
+    int nombre_filtres; //n nombre de filtre de convolution à tester sur l'image d'entrée
+    int taille_filtre; //kernel
 
+    int hauteur_sortie; //calculé avec une fonction
+    int largeur_sortie; //calculé avec une fonction ?
 
+    // Paramètres appris
+    float *poids;
+    float *biais;
+
+    // Données du forward
+    float *entree;
+    float *sortie;
+
+    // Données du backward
+    float *gradient_poids;
+    float *gradient_biais;
+    float *gradient_entree;
+
+} ConvLayer;
+
+void conv_layer_forward(ConvLayer *layer, const float *input); //pas sûre si c bien ça
+void conv_layer_backward(ConvLayer *layer, const float *input, const float *gradient_poids); //pas sûre si c bien ça
 
 #endif /* CONV_H */
