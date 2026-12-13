@@ -26,7 +26,7 @@ typedef struct {
     float *biais;
 
     // Données du forward
-    float *entree;
+    const float *entree;
     float *sortie;
 
     // Données du backward
@@ -36,26 +36,27 @@ typedef struct {
 
 } ConvLayer;
 
-void conv2d_forward(
+//initialisation de la couche de convolution
+// description de la forme attendue par chaque couche de conv
+int conv2d_init(
     ConvLayer *couche,
-    float *entree,
     int hauteur_entree,
     int largeur_entree,
     int canaux_entree,
-    int nombre_filtres, 
+    int nombre_filtres,
+    int taille_filtre,
     int stride,
-    int padding
+    int padding 
+);
 
-); //pas sûre si c bien ça
+//valeurs réelles à traiter par la couche de convolution
+void conv2d_forward(ConvLayer *couche, const float *entree); //pas sûre si c bien ça
 
 
-
+//valeur réelle à passer à la couche précédente pour le calcul du gradient
 void conv2d_backward(
     ConvLayer *couche,
-    const float *gradient_poids,
-    const float *gradient_biais,
-    const float *gradient_entree, 
-    float *sortie
+    const float *gradient_sortie
 
 ); //pas sûre si c bien ça
 
