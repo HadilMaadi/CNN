@@ -21,59 +21,40 @@ int conv2d_init(
     couche -> padding = padding ;
 
 
-    //allocation de la mémoire pour les poids et les biais
-    couche -> poids = (float *)malloc(nombre_filtres * canaux_entree * taille_filtre * taille_filtre * sizeof(float));
-    couche -> biais = (float *)malloc(nombre_filtres * sizeof(float));
-    // Calcul de la hauteur et de la largeur de sortie
+    //fallback si erreur de paramètres
+    if (!couche || stride <= 0 || taille_filtre <= 0) return -1;
+
+    //calcul des dimensions de sortie de la couche de convolution
+    couche -> hauteur_sortie = ((couche -> hauteur_entree + 2 * couche -> padding - couche -> taille_filtre ) / couche -> stride ) + 1 ; 
+    couche -> largeur_sortie = ((couche -> largeur_entree + 2 * couche -> padding - couche -> taille_filtre ) / couche -> stride ) + 1 ; 
+    couche -> canaux_sortie = couche -> nombre_filtres;
+
+    //calcul des la taille des tableaux de poids, biais, entree et sortie
+    size_t nb_poids = (size_t)nombre_filtres * canaux_entree * taille_filtre * taille_filtre ; 
+    size_t nb_biais = (size_t)nombre_filtres;
+    size_t nb_entree = (size_t)hauteur_entree * largeur_entree * canaux_entree;
+    //ici on précise les pointeurs de sortie car les valeurs sont pas encore calculées
+    size_t nb_sortie = (size_t)couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie;
+
+    //allocation mémoire des poids, biais et sortie 
+    couche->poids = (float *)malloc(nb_poids * sizeof(float));
+    couche->biais = (float *)calloc(nb_biais, sizeof(float));
+    couche->sortie = (float *)malloc(nb_sortie * sizeof(float));
+
+
+    //allocation mémoire des gradients --> rétropropagation
+
+
+
 
     return 0 ;
 } 
-//1er convolution
-// conv2d_init(&conv1 , 28, 28 , 1 , 32 , 3 , 1 , 0) ;
-//2ème convolution
-//conv2d_init (&conv2 , 13 , 13 , 32 , 64 , 3 , 1 , 0);
-
-//initialisation des deux couches de convolution
-//0 remplit les dimensions et les autres valeurs pour éviter les valeurs aléatoires dans la structure
-ConvLayer conv1 = {0} ; 
-ConvLayer conv2 = {0} ;
-
-
-conv2d_init(&conv1,28,28,1,32,3,1,0);
-conv2d_init(&conv2,13,13,32,64,3,1,0);
-
 
 //etape convolution générale (conv1 et conv2)
 void conv2d_forward(
     ConvLayer *couche,
     const float *entree
 ){
-    //gestion des indexs
-    //index des tableaux de convolution
-    //index des filtres
-    int f;
-    //index des canaux
-    int c;
-    //index des pixels du filtre
-    int ky;
-    int kx;
-
-    size_t index_conv = (((size_t)f* couche -> canaux_entree + c)* couche -> taille_filtre + ky) * couche -> taille_filtre + kx  ; 
-    float poids = couche -> poids[index_conv] ;
-
-
-
-
-    //boucle pour faire la convolution sur chaque n  filtre 3x3
-
-
-
-
-    //retourne la sortie de la couche de convolution
-    //calcul de la taille de sortie de convolution
-    couche -> hauteur_sortie = ((couche -> hauteur_entree + 2 * couche -> padding - couche -> taille_filtre ) / couche -> stride ) + 1 ; 
-    couche -> largeur_sortie = ((couche -> largeur_entree + 2 * couche -> padding - couche -> taille_filtre ) / couche -> stride ) + 1 ; 
-    couche -> canaux_sortie = couche -> nombre_filtres;
     
     //allocation de la mémoire pour la sortie de la couche
     couche -> sortie = (float *)malloc(couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie * sizeof(float));
