@@ -15,6 +15,8 @@ typedef struct {
 
     int nombre_filtres; //n nombre de filtre de convolution à tester sur l'image d'entrée
     int taille_filtre; //kernel
+    int stride; 
+    int padding;
 
     int hauteur_sortie; //calculé avec une fonction
     int largeur_sortie; //calculé avec une fonction ?
@@ -37,12 +39,12 @@ typedef struct {
 void conv2d_forward(
     ConvLayer *couche,
     float *entree,
-    int nombre_filtres, 
     int hauteur_entree,
     int largeur_entree,
     int canaux_entree,
-    int hauteur_sortie,
-    int largeur_sortie
+    int nombre_filtres, 
+    int stride,
+    int padding
 
 ); //pas sûre si c bien ça
 
