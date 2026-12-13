@@ -34,7 +34,7 @@ typedef struct {
 
 } ConvLayer;
 
-void conv_layer_forward(ConvLayer *layer, const float *input); //pas sûre si c bien ça
-void conv_layer_backward(ConvLayer *layer, const float *input, const float *gradient_poids); //pas sûre si c bien ça
+void conv2d_forward(ConvLayer *couche, int n, const float *input); //pas sûre si c bien ça
+void conv2d_backward(ConvLayer *couche,const float *gradient_poids); //pas sûre si c bien ça
 
 #endif /* CONV_H */
