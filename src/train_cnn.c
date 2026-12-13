@@ -5,12 +5,6 @@
 
 
 
-//lecture et stockage de l'image MNIST dans un tableau 2D de taille 28x28
-void lecture_mnist(){
-//utilité je sais pas
-
-}
-
 
 
 // aplatissage tableau 2D en tableau 1D

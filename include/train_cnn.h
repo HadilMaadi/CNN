@@ -3,37 +3,21 @@
 
 #include <stdlib.h>
 
-
-// Architecture du CNN
-#define INPUT_SIZE 784 //dimension de l'image MNIST (28x28)
-#define NUM_CLASSES 10 //nombre de classes
-
-
-//nb de filtres de convolution par couche
-#define CONV1_FILTERS 32 
-#define CONV2_FILTERS 64 
-
-
-//indice pour accéder à un pixel de l'image MNIST ?? à retirer ?
-#define INDEX(ligne, colonne) ((ligne) * LARGEUR_IMAGE + (colonne)) ; 
-
-
-
-//structure des paramètres du CNN
+//paramètre du réseau de neurones convolutionnel
 typedef struct{
 
     // Poids et biais de convolution
-    float *conv1_weights;
+    float *conv1_poids;
     float *conv1_biases;
 
-    float *conv2_weights;
+    float *conv2_poids;
     float *conv2_biases;
 
     // Poids et biais des couches denses
-    float *dense1_weights;
+    float *dense1_poids;
     float *dense1_biases;
 
-    float *dense2_weights;
+    float *dense2_poids;
     float *dense2_biases;
 
     // Activations intermédiaires

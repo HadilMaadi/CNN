@@ -20,6 +20,7 @@ typedef struct {
 
     int hauteur_sortie; //calculé avec une fonction
     int largeur_sortie; //calculé avec une fonction ?
+    int canaux_sortie;
 
     // Paramètres appris
     float *poids;
