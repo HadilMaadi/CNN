@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include "conv.h"
+#include "load_mnist.h"
+#include <math.h>
 
 //initialisation de la couche de convolution
 int conv2d_init( 
@@ -44,30 +46,92 @@ int conv2d_init(
 
     //allocation mémoire des gradients --> rétropropagation
 
-
-
-
     return 0 ;
 } 
 
 //etape convolution générale (conv1 et conv2)
 void conv2d_forward(
-    ConvLayer *couche,
+    ConvLayer *couche, 
     const float *entree
 ){
-    
-    //allocation de la mémoire pour la sortie de la couche
-    couche -> sortie = (float *)malloc(couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie * sizeof(float));
+    //masque de convolution vertical et horizontal (Sobel)
+    int Sh[9] = {-1, 0, 1, -2, 0, 2, -1, 0, 1};
+    int Sv[9] = {-1, -2, -1, 0, 0, 0, 1, 2, 1};
+
+
+    //à changer avec alloc
+    float dst_h[couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie];
+    float dst_v[couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie];
+
+
+    //allocation de la mémoire couche -> entree = entree;pour la sortie de la couche
+    //26x26x32 = 21632
+    //création d'un tableau de taille 26x26x32
+    couche -> entree = entree; //on dit bien que l'entrée de la couche --> dans la couche ConvLayer
+
+    //application des filtres de convolution sur l'image d'entrée 
+    //for --> index début 0 jusqu'à 28x28x1
+
+
+    //masque horizontal
+    for (int y = 0 ; y < couche -> hauteur_entree ; y ++){
+        for (int x = 0 ; x < couche -> largeur_entree ; x ++){
+
+            application_filtre_convolution(x, y, couche, Sh, dst_h); //on applique le filtre de convolution sur chaque pixel de l'image d'entrée
+        }
+    }
+
+    //masque vertical
+    for(int y = 0 ; y < couche -> hauteur_entree ; y ++){
+        for (int x = 0 ; x < couche -> largeur_entree ; x ++){
+
+            application_filtre_convolution(x, y, couche, Sv, dst_v); //on applique le filtre de convolution sur chaque pixel de l'image d'entrée
+        }
+    }
+
+    //module des deux masques 
+     // tableau final de destination (module : horizontal^2 + vertical^2)
+    for (int y = couche -> hauteur_sortie ; y < couche ->largeur_sortie; y++) {
+        for (int x = 0; x < couche ->largeur_sortie; x++) {
+            int index = y * couche -> largeur_sortie + x;
+            double module = sqrt(dst_h[index] * dst_h[index] + dst_v[index] * dst_v[index]);
+            if (module > 255) {
+                module = 255;
+            }
+            couche -> sortie[index] = (unsigned char)module;
+        }
+    }
 
 
 }
 
+void application_filtre_convolution (int x, int y, ConvLayer *couche , int *masque , float *dst ){
 
-//après
+    //on considère que r = 1
+    int r = 1 ;
+
+    int Y = 0 ; 
+
+    for (int i = 0; i < couche -> taille_filtre ; i++) {
+        for (int j = 0; j < couche -> taille_filtre; j++) {
+            int pixel_x = x + j - r; // décalage pour centrer le masque
+            int pixel_y = y + i - r; // décalage pour centrer le masque
+
+            // Vérifier si les coordonnées sont dans les limites de l'image
+            if (pixel_x >= 0 && pixel_x < couche -> largeur_entree && pixel_y >= 0 && pixel_y < couche -> hauteur_entree) {
+                int index = pixel_y * couche -> largeur_entree + pixel_x;
+                Y += couche -> entree[index] * masque[i * couche -> taille_filtre + j];
+            }
+        }
+    }
+    //stocker le résultat de la convolution dans le tableau de destination (on y met ici l'indice du pixel traité avec le filtre )
+    
+    dst[y * couche -> largeur_sortie + x] = Y;
+
+
+}
+//PLUS TARD
 void conv2d_backward(
     ConvLayer *couche,
     const float *gradient_sortie){
-
-
-
     }

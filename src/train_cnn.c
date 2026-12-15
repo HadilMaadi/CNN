@@ -1,15 +1,18 @@
 // Convolutional Neural Network (CNN)
 #include <stdio.h>
 #include "train_cnn.h"
+#include "conv.h"
+#include "load_mnist.h"
+
+typedef struct {
+        
+    ConvLayer conv1 ; 
+    ConvLayer conv2; 
 
 
 
+}CNN ; 
 
-
-
-// aplatissage tableau 2D en tableau 1D
-void flatten (){
-}
 
 
 
@@ -27,6 +30,12 @@ void test (){
 
 
 int main (){
+
+    //test de la couche de convolution
+    
+
+
+
 
 
     return 0;

@@ -1,17 +1,17 @@
 
-#include "load_mnist.h"
+#include"load_mnist.h"
 #include "train_cnn.h"
 #include "conv.h"
 #include "max_pooling.h"
 #include "dense.h"
 
+
 // à plus grande échelle 
-// (Note : quand tu passeras ensuite à l'apprentissage complet sur les 60 000 images, il te suffira d'allouer un grand tableau image *dataset = malloc(60000 * sizeof(image)); et de mettre read_training_image(i, &dataset[i]); dans une boucle for entre open_training_files() et close_training_files()
 
 
-#define LEARNING_RATE 0.01 ; //0.005f
+#define LEARNING_RATE 0.01  //0.005f
 
-//epoch = 15 --> nombre de fois que l'on va passer sur l'ensemble des 60 000 images 
+//#define EPOCH = 15 --> nombre de fois que l'on va passer sur l'ensemble des 60 000 images 
 
 
 
@@ -30,6 +30,11 @@ int main(){
         // ASCII en float
         input[i] = (float)img.imgbuf[i] / 255.0f ; 
     }
+
+    //test de la couche de convolution
+    ConvLayer conv1 ;
+    conv2d_init(&conv1, 28, 28, 1,32, 3,1,0);
+    conv2d_forward(&conv1, input) ;
 
     close_training_files();
 

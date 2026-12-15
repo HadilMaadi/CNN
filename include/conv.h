@@ -54,6 +54,8 @@ int conv2d_init(
 void conv2d_forward(ConvLayer *couche, const float *entree); //pas sûre si c bien ça
 
 
+void application_filtre_convolution (int x, int y, ConvLayer *couche , int *masque , float *dst ) ; 
+
 //valeur réelle à passer à la couche précédente pour le calcul du gradient
 void conv2d_backward(
     ConvLayer *couche,
