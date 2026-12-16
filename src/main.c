@@ -36,6 +36,11 @@ int main(){
     conv2d_init(&conv1, 28, 28, 1,32, 3,1,0);
     conv2d_forward(&conv1, input) ;
 
+
+    //récupérer le fichier après conv1
+    //test
+
+
     close_training_files();
 
     return 0 ;

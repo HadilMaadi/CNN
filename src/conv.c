@@ -40,11 +40,22 @@ int conv2d_init(
 
     //allocation mémoire des poids, biais et sortie 
     couche->poids = (float *)malloc(nb_poids * sizeof(float));
-    couche->biais = (float *)calloc(nb_biais, sizeof(float));
+    couche->biais = (float *)calloc(nb_biais, sizeof(float)); //initialisation à zéro des biais (important pour les calculs)
     couche->sortie = (float *)malloc(nb_sortie * sizeof(float));
 
 
+    //initialisation des poids aléatoirement entre -1.0 et 1.0
+    //echelle --> permet d'éviter la croissance incontrolable des valeurs parmis les couches
+    float echelle = sqrtf(2.0f / (float)(canaux_entree * taille_filtre * taille_filtre));
+
+    for (size_t i = 0; i < nb_poids; i++) {
+        float alea = ((float)rand() / (float)RAND_MAX) * 2.0f - 1.0f;
+
+        couche->poids[i] = alea * echelle;
+    }
     //allocation mémoire des gradients --> rétropropagation
+
+    
 
     return 0 ;
 } 
@@ -54,78 +65,50 @@ void conv2d_forward(
     ConvLayer *couche, 
     const float *entree
 ){
-    //masque de convolution vertical et horizontal (Sobel)
-    int Sh[9] = {-1, 0, 1, -2, 0, 2, -1, 0, 1};
-    int Sv[9] = {-1, -2, -1, 0, 0, 0, 1, 2, 1};
-
-
-    //à changer avec alloc
-    float dst_h[couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie];
-    float dst_v[couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie];
-
-
     //allocation de la mémoire couche -> entree = entree;pour la sortie de la couche
     //26x26x32 = 21632
     //création d'un tableau de taille 26x26x32
     couche -> entree = entree; //on dit bien que l'entrée de la couche --> dans la couche ConvLayer
+    //boucle de n filtre --> on fait passer des tableaux de poids de 3x3 sur tout l'ensemble de l'image
 
-    //application des filtres de convolution sur l'image d'entrée 
-    //for --> index début 0 jusqu'à 28x28x1
+    for (int i = 0 ; i < couche -> nombre_filtres ; i++){
+        // filtre de 0 - 8 (filtre 1)
 
+        //on met ça dans le tableau de sortie ?? où ça 
 
-    //masque horizontal
-    for (int y = 0 ; y < couche -> hauteur_entree ; y ++){
-        for (int x = 0 ; x < couche -> largeur_entree ; x ++){
+        for (int w ; w < 9 ; w ++ ){
 
-            application_filtre_convolution(x, y, couche, Sh, dst_h); //on applique le filtre de convolution sur chaque pixel de l'image d'entrée
+            application_filtre_convolution (int x , int y , ConvLayer *couche )
+
         }
+
+
     }
-
-    //masque vertical
-    for(int y = 0 ; y < couche -> hauteur_entree ; y ++){
-        for (int x = 0 ; x < couche -> largeur_entree ; x ++){
-
-            application_filtre_convolution(x, y, couche, Sv, dst_v); //on applique le filtre de convolution sur chaque pixel de l'image d'entrée
-        }
-    }
-
-    //module des deux masques 
-     // tableau final de destination (module : horizontal^2 + vertical^2)
-    for (int y = couche -> hauteur_sortie ; y < couche ->largeur_sortie; y++) {
-        for (int x = 0; x < couche ->largeur_sortie; x++) {
-            int index = y * couche -> largeur_sortie + x;
-            double module = sqrt(dst_h[index] * dst_h[index] + dst_v[index] * dst_v[index]);
-            if (module > 255) {
-                module = 255;
-            }
-            couche -> sortie[index] = (unsigned char)module;
-        }
-    }
-
 
 }
 
-void application_filtre_convolution (int x, int y, ConvLayer *couche , int *masque , float *dst ){
+void application_filtre_convolution (int x, int y, ConvLayer *couche , float *dst ){
 
     //on considère que r = 1
     int r = 1 ;
 
     int Y = 0 ; 
 
+
+    //on applique le filtre 3x3 sur les pixels de l'image d'entrée
     for (int i = 0; i < couche -> taille_filtre ; i++) {
         for (int j = 0; j < couche -> taille_filtre; j++) {
-            int pixel_x = x + j - r; // décalage pour centrer le masque
+            int pixel_x = x + j - r; // décalage pour centrer le masque avec le padding peut-être 
             int pixel_y = y + i - r; // décalage pour centrer le masque
 
             // Vérifier si les coordonnées sont dans les limites de l'image
             if (pixel_x >= 0 && pixel_x < couche -> largeur_entree && pixel_y >= 0 && pixel_y < couche -> hauteur_entree) {
                 int index = pixel_y * couche -> largeur_entree + pixel_x;
-                Y += couche -> entree[index] * masque[i * couche -> taille_filtre + j];
+                Y += couche -> entree[index] * couche -> poids[i * couche -> taille_filtre + j];
             }
         }
     }
     //stocker le résultat de la convolution dans le tableau de destination (on y met ici l'indice du pixel traité avec le filtre )
-    
     dst[y * couche -> largeur_sortie + x] = Y;
 
 
