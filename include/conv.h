@@ -51,15 +51,16 @@ int conv2d_init(
 );
 
 //valeurs réelles à traiter par la couche de convolution
-void conv2d_forward(ConvLayer *couche, const float *entree); //pas sûre si c bien ça
+void conv2d_forward(ConvLayer *couche,float *entree); //pas sûre si c bien ça
 
 
-void application_filtre_convolution (int x, int y, ConvLayer *couche , int *masque , float *dst ) ; 
+void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sortie, ConvLayer *couche) ; 
 
 //valeur réelle à passer à la couche précédente pour le calcul du gradient
 void conv2d_backward(
     ConvLayer *couche,
-    const float *gradient_sortie
+    float *gradient_poids,
+    float *gradient_biais
 
 ); //pas sûre si c bien ça
 
