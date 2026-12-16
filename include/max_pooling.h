@@ -21,9 +21,9 @@ typedef struct {
 
 
 
-float maxpooling_layer_forward(MaxPoolingLayer *layer ); //peut-être faire passer le gradient en paramètre
+float maxpooling_layer_forward( ); //peut-être faire passer le gradient en paramètre
 
-float maxpooling_layer_backward(MaxPoolingLayer *layer); //peut-être faire passer le gradient en paramètre
+float maxpooling_layer_backward(); //peut-être faire passer le gradient en paramètre
 
 //reduction de dimension 
 // retourne ( step 1 : 13x13x32 ensuite 5 x 5 x 64)

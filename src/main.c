@@ -1,10 +1,7 @@
 
 #include"load_mnist.h"
-#include "train_cnn.h"
 #include "conv.h"
-#include "max_pooling.h"
-#include "dense.h"
-
+#include <stdio.h>
 
 // à plus grande échelle 
 
@@ -35,7 +32,25 @@ int main(){
     ConvLayer conv1 ;
     conv2d_init(&conv1, 28, 28, 1,32, 3,1,0);
     conv2d_forward(&conv1, input) ;
+    
+    //test
+    printf("Dimension de la sortie : hauteur %d x \n largeur %d  \n canaux  x %d ", conv1.hauteur_sortie, conv1.largeur_sortie, conv1.canaux_sortie);
 
+    printf("Filtre 0 (centre 5x5) :\n");
+    for (int y = 11; y < 16; y++) {
+        for (int x = 11; x < 16; x++) {
+            size_t idx = (size_t)0 * (conv1.hauteur_sortie * conv1.largeur_sortie)
+                       + (size_t)y * conv1.largeur_sortie + x;
+            printf("%7.3f ", conv1.sortie[idx]);
+        }
+        printf("\n");
+    }
+
+    // 3. Comparer le même pixel central sur le Filtre 0 vs Filtre 1
+    size_t idx_f0 = (size_t)0 * (26 * 26) + 13 * 26 + 13;
+    size_t idx_f1 = (size_t)1 * (26 * 26) + 13 * 26 + 13;
+    printf("Centre (13,13) -> Filtre 0 : %.4f | Filtre 1 : %.4f\n",
+           conv1.sortie[idx_f0], conv1.sortie[idx_f1]);
 
     //récupérer le fichier après conv1
     //test

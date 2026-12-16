@@ -3,7 +3,7 @@
 
 
 
-float maxpooling_layer_forward(int h, int w, int b){
+float maxpooling_layer_forward(){
     
     //reduction de dimension 
     // retourne ( step 1 : 13x13x32 ensuite 5 x 5 x 64)
@@ -12,7 +12,7 @@ float maxpooling_layer_forward(int h, int w, int b){
 }
 
 
-float maxpooling_layer_backward(int h, int w, int b){
+float maxpooling_layer_backward(){
     
     //reduction de dimension 
     //on renvoit le gradient de la couche maxpooling vers la couche précédente
