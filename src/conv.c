@@ -92,7 +92,7 @@ void relu (float *x){
 void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sortie, ConvLayer *couche ){
 
     //initialisation du résulat de la conv
-    float resultat_conv = 0.0f;
+    float resultat_conv = couche->biais[numero_filtre];
 
     //on applique le filtre sur son c nombre de canaux d'entrée (profondeur du filtre)
     for (int numero_canal = 0 ; numero_canal < couche -> canaux_entree ; numero_canal++){
@@ -108,12 +108,12 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
                 if (pixel_entree_x >= 0 && pixel_entree_x < couche -> largeur_entree && pixel_entree_y >=0 && pixel_entree_y < couche -> hauteur_entree){
 
                     //calcule l'index (1D) du pixel d'entrée
-                    size_t index_entree = (size_t)numero_canal * (couche -> hauteur_entree * couche -> largeur_entree )  + (pixel_entree_x * couche -> hauteur_entree ) + pixel_entree_y;
+                    size_t index_entree = (size_t)numero_canal * (couche -> hauteur_entree * couche -> largeur_entree )  + (pixel_entree_y * couche -> largeur_entree) + pixel_entree_x;
                     //calcule l'index (1D) du filtre 
 
-                    size_t index_filtre = ((size_t)numero_filtre * couche -> canaux_entree + numero_canal ) * (couche -> taille_filtre * couche -> taille_filtre) + (x_filtre  * couche -> taille_filtre) + y_filtre ; 
+                    size_t index_filtre = ((size_t)numero_filtre * couche -> canaux_entree + numero_canal ) * (couche -> taille_filtre * couche -> taille_filtre) + (y_filtre  * couche -> taille_filtre) + x_filtre ; 
                     //somme les produits des pixels de l'entrée et du filtre --> résultat 
-                    resultat_conv += couche -> entree[index_entree]* couche -> poids[index_filtre] + couche -> biais[numero_filtre] ;
+                    resultat_conv += couche -> entree[index_entree]* couche -> poids[index_filtre] ;
                 }
 
         

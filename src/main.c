@@ -97,10 +97,29 @@ int main(){
     }
 
     // 3. Comparer le même pixel central sur le Filtre 0 vs Filtre 1
-    size_t idx_f2 = (size_t)0 * (26 * 26) + 13 * 26 + 13;
-    size_t idx_f3 = (size_t)1 * (26 * 26) + 13 * 26 + 13;
-    printf("Centre (13,13) -> Filtre 0 : %.4f | Filtre 1 : %.4f\n",
+    size_t idx_conv2_f0 = (size_t)0 * (11 * 11) + 5 * 11 + 5;
+    size_t idx_conv2_f1 = (size_t)1 * (11 * 11) + 5 * 11 + 5;
+    printf("Centre (5,5) -> Filtre 0 : %.4f | Filtre 1 : %.4f\n",
            conv2.sortie[idx_f0], conv2.sortie[idx_f1]);
+
+
+    //MaxPooling 2
+    MaxPoolingLayer pool2;
+    init_max_pooling(11,11,64,2,&pool2);
+    maxpooling_forward(&pool2,conv2.sortie); 
+    printf("MaxPooling 2 \n");
+    printf("Dimension de sortie : Hauteur : %d Largeur : %d Canaux %d",pool2.hauteur_sortie, pool2.largeur_sortie , pool2.canaux_sortie );
+
+     //contenu du bloc sur un canal (0)
+    printf("\nCanal 0 après MaxPooling (5x5) :\n");
+    for (int y = 0; y < pool2.hauteur_sortie; y++) {
+        for (int x = 0; x < pool2.largeur_sortie; x++) {
+            size_t idx = (size_t)0 * (pool2.hauteur_sortie * pool2.largeur_sortie)
+                       + (size_t)y * pool2.largeur_sortie + x;
+            printf("%6.3f ", pool2.sortie[idx]);
+        }
+        printf("\n");
+    }
 
 
 
