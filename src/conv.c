@@ -48,7 +48,7 @@ int conv_init(
         couche->poids[i] = alea * echelle;
     }
     //allocation mémoire des gradients --> rétropropagation
-    couche -> erreur_recue = (float*)malloc(taille_sortie * sizeof(float));
+    couche -> erreur_recue = (float*)malloc(taille_entree * sizeof(float));
 
     //pas de free ici pour l'instant 
     return 0 ;
@@ -139,11 +139,11 @@ void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float tau
     for (int i = 0; i < taille_entree ; i++){
         couche -> erreur_recue[i] = 0.0f; 
     }
-
-    for (int f = 0; f < couche -> canaux_entree ; f++){
+    //on rentre dans la boucle des n filtres
+    for (int f = 0; f < couche -> nombre_filtres ; f++){
         for (int y_sortie =0; y_sortie < couche -> hauteur_sortie ; y_sortie++){
             for (int x_sortie =0; x_sortie < couche -> largeur_sortie ; x_sortie++){
-                size_t index_sortie = ((size_t)f* couche -> canaux_sortie * couche -> hauteur_sortie * couche -> largeur_sortie)* (y_sortie * couche -> largeur_sortie) + x_sortie;
+                size_t index_sortie = ((size_t) couche -> canaux_sortie * couche -> hauteur_sortie * couche -> largeur_sortie)+(y_sortie * couche -> largeur_sortie) + x_sortie;
                 //sorte de relu
                 float delta = 0.0f; 
                 if (couche -> sortie[index_sortie]> 0.0f){
@@ -162,11 +162,23 @@ void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float tau
                         int pixel_x_entree = x_sortie* couche -> stride - couche -> padding + x_filtre;
                         int pixel_y_entree = y_sortie* couche -> stride - couche -> padding + y_filtre;
 
-                        //calcul de l'index 
-                        
+                        //si on est bien dans le bon margin
+                        if (pixel_x_entree >= 0 && pixel_x_entree < couche -> largeur_entree && pixel_y_entree >= 0 && pixel_y_entree < couche -> hauteur_entree){
+                            //calcul de l'index d'entre
+                            int index_entree = (size_t)c*(couche -> hauteur_entree * couche -> largeur_entree) + (size_t)pixel_y_entree* couche -> largeur_entree + pixel_x_entree;
+                            int index_filtre = ((size_t)f* couche -> canaux_entree + c)* (couche -> taille_filtre * couche -> taille_filtre)+ (size_t)y_filtre * couche->taille_filtre + x_filtre ; 
+                            
+                            //propagation de l'erreur
+                            couche ->erreur_recue[index_entree] += delta * couche -> poids[index_filtre] ; 
+                            //update
+                            couche -> poids[index_filtre] -= taux_apprentissage * (delta * couche -> entree[index_entree]); 
+                    } 
 
                     }
+                   
                 }
+                    //update biais
+                    couche -> biais[f] -= taux_apprentissage * delta ; 
 
             }
             
@@ -174,9 +186,9 @@ void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float tau
 
         }
 
-
-
     }
+
+    
 
 
 

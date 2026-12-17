@@ -57,6 +57,6 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
 
 
 //valeur réelle à passer à la couche précédente pour le calcul du gradient
-void conv_backward( ConvLayer *couche,float *tableau_erreur_pooling ); //pas sûre si c bien ça
+void conv_backward( ConvLayer *couche,float *tableau_erreur_pooling, float taux_apprentissage  ); //pas sûre si c bien ça
 
 #endif /* CONV_H */
