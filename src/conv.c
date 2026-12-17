@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "conv.h"
-#include "load_mnist.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -84,10 +83,16 @@ void conv2d_forward(
    
 } 
 
+void relu (float *x){
+    if (*x < 0){ *x = 0 ;}
+    else { *x = *x ;}
+}
+
+
 void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sortie, ConvLayer *couche ){
 
     //initialisation du résulat de la conv
-    float resultat_conv = couche -> biais[numero_filtre];
+    float resultat_conv = 0.0f;
 
     //on applique le filtre sur son c nombre de canaux d'entrée (profondeur du filtre)
     for (int numero_canal = 0 ; numero_canal < couche -> canaux_entree ; numero_canal++){
@@ -113,13 +118,17 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
 
         
         }}
+        
+    }
         //index du pixel de sortie 
         // comme sortie --> par exemple 26x26x32 --> 32 filtres, donc 32 grilles de 26x26 (+ d'info)
-            size_t index_sortie = (size_t)numero_filtre* (couche -> hauteur_sortie * couche -> largeur_sortie) + (y_sortie * couche -> largeur_sortie + x_sortie) ;
-            couche -> sortie[index_sortie] = resultat_conv ; // les biais à mettre plus tard 
+        //application du relu sur le résultat de la convolution
+        //somme des résultats de tous les canaux
+        relu(&resultat_conv);
+        size_t index_sortie = (size_t)numero_filtre* (couche -> hauteur_sortie * couche -> largeur_sortie) + (y_sortie * couche -> largeur_sortie + x_sortie) ;
+        couche -> sortie[index_sortie] = resultat_conv ; // les biais à mettre plus tard 
+    }
 
-    }
-    }
 
 
 //PLUS TARD
