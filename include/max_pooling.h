@@ -18,6 +18,9 @@ typedef struct {
 
     int stride; 
 
+    //retropopagation
+    float *erreur_recue ; 
+
 }MaxPoolingLayer;
 
 void init_max_pooling(int hauteur_entree, int largeur_entree, int canaux_entree, int stride, MaxPoolingLayer *couche);

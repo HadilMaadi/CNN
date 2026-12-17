@@ -31,7 +31,7 @@ void softmax(DenseLayer *couche);
 
 
 // retropopagation
-void dense1_backward(DenseLayer *couche, float *erreur_recue);
+void dense1_backward(DenseLayer *couche, float *tableau_erreur_d2, float taux_apprentissage);
 
 void dense2_backward(DenseLayer *couche, int bonne_reponse , float taux_apprentissage );
 

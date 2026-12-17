@@ -138,11 +138,41 @@ int main(){
         printf("Neurone %3d : %7.4f\n", i, dense2.neurone_sortie[i]);
     }
 
-    //avec load_mnist on peut déjà lire le label de l'image traitée : 
-    int label = (int)img.label; 
+    //
+    //BACKPROPAGATION
+    //
+
+    int label = (int)img.label;
+    float proba_avant = dense2.neurone_sortie[label];
     printf("Vrai chiffre de l'image : %d\n", label);
+    printf("Proba predite AVANT learning : %.4f\n", proba_avant);
+
+    // --- BACKPROPAGATION ---
+    printf("\n--- BACKPROPAGATION - APPRENTISSAGE ---\n");
+    dense2_backward(&dense2, label, LEARNING_RATE);
+    dense1_backward(&dense1, dense2.erreur_recue, LEARNING_RATE);
+
+    // Vérification rapide que les erreurs ne sont pas vides / NaN
+    printf("Exemple erreur dense2 -> dense1 (neurone 0) : %.6f\n", dense2.erreur_recue[0]);
+    printf("Exemple erreur dense1 -> pool2  (case 0)    : %.6f\n", dense1.erreur_recue[0]);
+
+    // --- TEST : on relance le forward sur la même image ---   
+    dense1_forward(&dense1, pool2.sortie); // (remplace pool2.sortie par le nom de ton tableau d'entrée de dense1)
+    dense2_forward(&dense2, dense1.neurone_sortie);
+
+    float proba_apres = dense2.neurone_sortie[label];
+    printf("Proba predite APRES learning : %.4f\n", proba_apres);
+
+    if (proba_apres > proba_avant) {
+        printf("SUCCES : la probabilite du bon chiffre a augmente !\n");
+    } else {
+        printf("ATTENTION : la probabilite n'a pas augmente.\n");
+    }
     
-    
+
+
+
+
 
     close_training_files();
 
