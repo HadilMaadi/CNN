@@ -45,6 +45,10 @@ void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone ){
     couche -> taille_entree = taille_entree;
     couche -> nombre_neurone = nombre_neurone;
 
+    //allocation mémoire erreur_recue
+    couche -> erreur_recue = (float*)malloc((size_t)taille_entree * sizeof(float));
+
+
     //allocation mémoire des poids
     size_t nb_poids = taille_entree * nombre_neurone;
     couche -> poids = (float *)malloc( (size_t)nb_poids * sizeof(float)) ;
@@ -109,12 +113,23 @@ void dense2_forward (DenseLayer *couche, float *entree){
 
 void dense1_backward(DenseLayer *couche, float *erreur_recue, float taux_apprentissage){
 
-    couche -> erreur_recue = erreur_recue ; 
-    //initialiser le tableau d'erreur taille d'entrée
+    
+    //initialise le tableau d'erreur de Dense1
     for (int i =0 ; i < couche -> taille_entree ; i++ ){
+        couche -> erreur_recue[i] = 0.0f ; //à 0
+    }
+    //pour 128 neurones cette fois ci
+    for ( int j = 0 ; j < couche -> nombre_neurone; j++){
+        //1600 poids de chaque neurones
+        for( int i = 0 ; i < couche -> taille_entree; i++){
+            
+
+
+        }
 
 
     }
+
 
 
 
@@ -123,6 +138,37 @@ void dense1_backward(DenseLayer *couche, float *erreur_recue, float taux_apprent
 void dense2_backward(DenseLayer *couche, int bonne_reponse ,float taux_apprentissage){
     //envoi un tableau d'erreur de taille d'entrée -> 128 -> nombre_neurone de Dense 1 
 
+
+    //initialiser le tableau d'erreur
+    for (int i = 0 ; i < couche -> taille_entree ; i++){
+        couche -> erreur_recue[i] = 0.0f; 
+    }
+
+    //calcul du delta et modification des valeurs de neurone_sortie
+    //parcours 10 neurones 
+    for (int j =0  ; j < couche -> nombre_neurone ; j++ ){
+        
+        float cible = 0.0f ; 
+        if (j == bonne_reponse ){
+            cible = 1.0f; 
+        }
+
+        float delta = couche->neurone_sortie[j] - cible;
+        //on parcours 128 entrée de chaque neurone
+        for (int i = 0 ; i < couche -> taille_entree ; i++ ){
+
+            size_t index = (size_t)j* couche -> taille_entree + i; 
+            //propager l'erreur (i don't understand)
+            //1280 taille erreur_recue
+            couche -> erreur_recue[i] += delta * couche -> poids[index]; 
+
+            //mise à jour des poids et du biais(du neurone)
+            couche -> poids[index] -= taux_apprentissage * (delta * couche->entree[i]) ; 
+            couche -> biais[j] = taux_apprentissage * delta ;
+        }
+
+
+    }
 
 
 };
