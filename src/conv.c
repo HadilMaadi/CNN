@@ -132,8 +132,8 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
 
 
 //PLUS TARD
-void conv_backward(
-    ConvLayer *couche,
-    float *gradient_poids,
-    float *gradient_biais){
-    }
+void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float taux_apprentissage ){
+    
+
+
+}

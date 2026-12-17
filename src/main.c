@@ -169,6 +169,32 @@ int main(){
         printf("ATTENTION : la probabilite n'a pas augmente.\n");
     }
     
+
+    maxpooling_backward(&pool2,dense1.erreur_recue); 
+    // 1. Afficher le coin haut-gauche (4x4) du canal 0 pour voir les blocs 2x2
+    printf("\n--- TEST MAXPOOLING2 BACKWARD (Canal 0, coin 4x4) ---\n");
+    for (int y = 0; y < 4; y++) {
+        for (int x = 0; x < 4; x++) {
+            int idx = y * pool2.largeur_entree + x;
+            printf("%9.5f ", pool2.erreur_recue[idx]);
+    }
+        printf("\n");
+    }
+
+    // 2. Compter combien de pixels ont reçu une erreur non nulle
+    int nb_non_nuls = 0;
+    int taille_totale = pool2.canaux_entree * pool2.hauteur_entree * pool2.largeur_entree;
+    for (int i = 0; i < taille_totale; i++) {
+        if (pool2.erreur_recue[i] != 0.0f) {
+            nb_non_nuls++;
+        }
+    }
+    printf("Pixels non nuls : %d / %d (max attendu : %d)\n",
+        nb_non_nuls,
+        taille_totale,
+        pool2.canaux_sortie * pool2.hauteur_sortie * pool2.largeur_sortie);
+
+
     close_training_files();
 
     return 0 ;
