@@ -39,7 +39,7 @@ typedef struct {
 
 //initialisation de la couche de convolution
 // description de la forme attendue par chaque couche de conv
-int conv2d_init(
+int conv_init(
     ConvLayer *couche,
     int hauteur_entree,
     int largeur_entree,
@@ -51,7 +51,7 @@ int conv2d_init(
 );
 
 //valeurs réelles à traiter par la couche de convolution
-void conv2d_forward(ConvLayer *couche,float *entree); //pas sûre si c bien ça
+void conv_forward(ConvLayer *couche,float *entree); //pas sûre si c bien ça
 
 
 void relu (float *x) ;
@@ -59,7 +59,7 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
 
 
 //valeur réelle à passer à la couche précédente pour le calcul du gradient
-void conv2d_backward(
+void conv_backward(
     ConvLayer *couche,
     float *gradient_poids,
     float *gradient_biais

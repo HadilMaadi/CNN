@@ -31,10 +31,11 @@ int main(){
 
     //test de la couche de convolution
     ConvLayer conv1 ;
-    conv2d_init(&conv1, 28, 28, 1,32, 3,1,0);
-    conv2d_forward(&conv1, input) ;
+    conv_init(&conv1, 28, 28, 1,32, 3,1,0);
+    conv_forward(&conv1, input) ;
     
     //test
+    printf("Convolution 1 ");
     printf("Dimension de la sortie : hauteur %d x \n largeur %d  \n canaux  x %d ", conv1.hauteur_sortie, conv1.largeur_sortie, conv1.canaux_sortie);
 
     printf("Filtre 0 (centre 5x5) :\n");
@@ -63,6 +64,7 @@ int main(){
     maxpooling_forward(&pool1, conv1.sortie);
 
     //afficher le contenu de la sortie après le maxpooling
+    printf("MaxPooling 1"); 
     printf("Dimension de la sortie après MaxPooling 1 Hauteur %d \n Largeur %d \n Nb canaux %d",pool1.hauteur_sortie, pool1.largeur_sortie, pool1.canaux_sortie ); 
     //contenu du bloc sur un canal (0)
     printf("\nCanal 0 après MaxPooling (13x13) :\n");
@@ -74,6 +76,32 @@ int main(){
         }
         printf("\n");
     }
+
+    //2ème étape
+    ConvLayer conv2 ; 
+    conv_init (&conv2,13,13,32,64,3,1,0);
+    conv_forward(&conv2,pool1.sortie);
+    //test
+
+    printf("Convolution 2 ");
+    printf("Dimension de la sortie : hauteur %d x \n largeur %d  \n canaux  x %d ", conv2.hauteur_sortie, conv2.largeur_sortie, conv2.canaux_sortie);
+
+    printf("Filtre 0 (centre 5x5) :\n");
+    for (int y = 11; y < 16; y++) {
+        for (int x = 11; x < 16; x++) {
+            size_t idx = (size_t)0 * (conv2.hauteur_sortie * conv2.largeur_sortie)
+                       + (size_t)y * conv2.largeur_sortie + x;
+            printf("%7.3f ",conv2.sortie[idx]);
+        }
+        printf("\n");
+    }
+
+    // 3. Comparer le même pixel central sur le Filtre 0 vs Filtre 1
+    size_t idx_f2 = (size_t)0 * (26 * 26) + 13 * 26 + 13;
+    size_t idx_f3 = (size_t)1 * (26 * 26) + 13 * 26 + 13;
+    printf("Centre (13,13) -> Filtre 0 : %.4f | Filtre 1 : %.4f\n",
+           conv2.sortie[idx_f0], conv2.sortie[idx_f1]);
+
 
 
     close_training_files();

@@ -6,7 +6,7 @@
 //initialisation de la couche de convolution
 //on initialise tout les paramètre et variables de la convolution
 // --> utilisées pour le reste des calculs sur toute les images 
-int conv2d_init( 
+int conv_init( 
     ConvLayer *couche,
     int hauteur_entree,
     int largeur_entree,
@@ -58,7 +58,7 @@ int conv2d_init(
 } 
 
 //etape convolution générale (conv1 et conv2)
-void conv2d_forward(
+void conv_forward(
     ConvLayer *couche, 
     float *entree
 ){
@@ -132,7 +132,7 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
 
 
 //PLUS TARD
-void conv2d_backward(
+void conv_backward(
     ConvLayer *couche,
     float *gradient_poids,
     float *gradient_biais){
