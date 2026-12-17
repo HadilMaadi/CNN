@@ -58,9 +58,24 @@ int main(){
 
 
     //test max_pooling 
-    MaxPoolingLayer Pool1;
-    init_max_pooling(26,26,32,2,&Pool1);
-    maxpooling_forward();
+    MaxPoolingLayer pool1;
+    init_max_pooling(26,26,32,2,&pool1);
+    maxpooling_forward(&pool1, conv1.sortie);
+
+    //afficher le contenu de la sortie après le maxpooling
+    printf("Dimension de la sortie après MaxPooling 1 Hauteur %d \n Largeur %d \n Nb canaux %d",pool1.hauteur_sortie, pool1.largeur_sortie, pool1.canaux_sortie ); 
+    //contenu du bloc sur un canal (0)
+    printf("\nCanal 0 après MaxPooling (13x13) :\n");
+    for (int y = 0; y < pool1.hauteur_sortie; y++) {
+        for (int x = 0; x < pool1.largeur_sortie; x++) {
+            size_t idx = (size_t)0 * (pool1.hauteur_sortie * pool1.largeur_sortie)
+                       + (size_t)y * pool1.largeur_sortie + x;
+            printf("%6.3f ", pool1.sortie[idx]);
+        }
+        printf("\n");
+    }
+
+
     close_training_files();
 
     return 0 ;
