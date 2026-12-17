@@ -111,7 +111,7 @@ void dense2_forward (DenseLayer *couche, float *entree){
 
 // rétropopagation
 
-void dense1_backward(DenseLayer *couche, float *erreur_recue, float taux_apprentissage){
+void dense1_backward(DenseLayer *couche, float *tableau_erreur_d2, float taux_apprentissage){
 
     
     //initialise le tableau d'erreur de Dense1
@@ -121,19 +121,28 @@ void dense1_backward(DenseLayer *couche, float *erreur_recue, float taux_apprent
     //pour 128 neurones cette fois ci
     for ( int j = 0 ; j < couche -> nombre_neurone; j++){
         //1600 poids de chaque neurones
-        for( int i = 0 ; i < couche -> taille_entree; i++){
-            
 
-
+        float delta = 0.0f;
+        if (tableau_erreur_d2[j] > 0.0f){
+            delta = tableau_erreur_d2[j] ; 
         }
+
+        for( int i = 0 ; i < couche -> taille_entree; i++){
+            //ajout dans le tableau d'erreur 
+            size_t index = (size_t)j* couche -> taille_entree + i ;  
+            couche -> erreur_recue[i] += delta * couche -> poids[index]; 
+
+            //mise à jour des poids
+            couche -> poids[index] -= taux_apprentissage * (couche -> entree[i]* delta) ; 
+        }
+         //calcul des biais
+            couche -> biais[j] -= taux_apprentissage * delta ;
+
 
 
     }
+        }
 
-
-
-
-}; 
 
 void dense2_backward(DenseLayer *couche, int bonne_reponse ,float taux_apprentissage){
     //envoi un tableau d'erreur de taille d'entrée -> 128 -> nombre_neurone de Dense 1 
@@ -164,7 +173,7 @@ void dense2_backward(DenseLayer *couche, int bonne_reponse ,float taux_apprentis
 
             //mise à jour des poids et du biais(du neurone)
             couche -> poids[index] -= taux_apprentissage * (delta * couche->entree[i]) ; 
-            couche -> biais[j] = taux_apprentissage * delta ;
+            couche -> biais[j] -= taux_apprentissage * delta ;
         }
 
 
