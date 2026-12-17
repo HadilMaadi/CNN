@@ -115,7 +115,7 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
         }}
         //index du pixel de sortie 
         // comme sortie --> par exemple 26x26x32 --> 32 filtres, donc 32 grilles de 26x26 (+ d'info)
-            size_t index_sortie = (y_sortie * couche -> largeur_sortie + x_sortie) ;
+            size_t index_sortie = (size_t)numero_filtre* (couche -> hauteur_sortie * couche -> largeur_sortie) + (y_sortie * couche -> largeur_sortie + x_sortie) ;
             couche -> sortie[index_sortie] = resultat_conv ; // les biais à mettre plus tard 
 
     }
