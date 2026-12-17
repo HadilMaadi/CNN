@@ -1,18 +1,10 @@
 #ifndef DENSE_H
 #define DENSE_H
 
-typedef enum {
-    NONE = 0,      // Aucune activation
-    RELU = 1,     // Pour les couches cachées (ex: dense1)
-    SOFTMAX = 2  // Pour la couche de sortie (ex: dense2)
-
-}ActivationCalcul;
-
 typedef struct {
 
     int taille_entree;
     int nombre_neurone;
-    ActivationCalcul type_calcul ; 
 
     float *entree;
 
@@ -20,22 +12,27 @@ typedef struct {
     float *biais;
     float *neurone_sortie;
 
+    //gradients pour la retropropagation
+    float *erreur_recue;
 
 }DenseLayer;
 
 //initialisation de la couche dense
-void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone, ActivationCalcul type_calcul) ; 
+void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone) ; 
 
 // couche dense du réseau de neurones
-void dense_forward(DenseLayer *couche, float *entree) ;
+void dense1_forward(DenseLayer *couche, float *entree) ;
+
+void dense2_forward(DenseLayer *couche, float *entree);
 
 void dense_relu( float *x ) ; 
 
 void softmax(DenseLayer *couche);
 
 
-void dense_backward();
+// retropopagation
+void dense1_backward(DenseLayer *couche, float *erreur_recue);
 
-
+void dense2_backward(DenseLayer *couche, int bonne_reponse , float taux_apprentissage );
 
 #endif /* DENSE_H */

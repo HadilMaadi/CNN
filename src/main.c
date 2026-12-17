@@ -101,7 +101,7 @@ int main(){
     size_t idx_conv2_f0 = (size_t)0 * (11 * 11) + 5 * 11 + 5;
     size_t idx_conv2_f1 = (size_t)1 * (11 * 11) + 5 * 11 + 5;
     printf("Centre (5,5) -> Filtre 0 : %.4f | Filtre 1 : %.4f\n",
-           conv2.sortie[idx_f0], conv2.sortie[idx_f1]);
+           conv2.sortie[idx_conv2_f0], conv2.sortie[idx_conv2_f1]);
 
 
     //MaxPooling 2
@@ -124,11 +124,26 @@ int main(){
 
     DenseLayer dense1; 
     dense_init(&dense1, 1600,128); 
-    dense_layer(&dense1,pool2.sortie);
+    dense1_forward(&dense1,pool2.sortie);
     printf("\nCouche Dense 1 (%d neurones) :\n", dense1.nombre_neurone); 
     for (int i = 0; i < dense1.nombre_neurone; i++) {
         printf("Neurone %3d : %7.4f\n", i, dense1.neurone_sortie[i]);
     }
+
+    DenseLayer dense2; 
+    dense_init(&dense2,128,10);
+    dense2_forward(&dense2,dense1.neurone_sortie);
+    printf("\nCouche Dense 2 (%d neurones) :\n", dense2.nombre_neurone); 
+    for (int i = 0; i < dense2.nombre_neurone; i++) {
+        printf("Neurone %3d : %7.4f\n", i, dense2.neurone_sortie[i]);
+    }
+
+    //avec load_mnist on peut déjà lire le label de l'image traitée : 
+    int label = (int)img.label; 
+    printf("Vrai chiffre de l'image : %d\n", label);
+    
+    
+
     close_training_files();
 
     return 0 ;

@@ -25,7 +25,7 @@ void softmax(DenseLayer *couche){
 
     //calcule l'exponentielle de la soustraction de chaque sortie de neurone avec valeur_max
     //on somme ces résultats 
-    float somme_expo = 0.0f;
+    float somme_expo = couche -> neurone_sortie[0];
     for (int j = 0 ; j < couche -> nombre_neurone ; j++ ){
         couche -> neurone_sortie[j] = expf(couche -> neurone_sortie[j]- valeur_max);
         somme_expo += couche -> neurone_sortie[j]; 
@@ -40,8 +40,8 @@ void softmax(DenseLayer *couche){
 
 }; 
 
-void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone, ActivationCalcul type_calcul ){
-    couche -> type_calcul = type_calcul;
+void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone ){
+   
     couche -> taille_entree = taille_entree;
     couche -> nombre_neurone = nombre_neurone;
 
@@ -63,9 +63,31 @@ void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone, Activ
 
     //allocation des neurones de sortie
     couche -> neurone_sortie = (float*)malloc( nombre_neurone * sizeof(float)) ; 
+    //allocation des gradients
+    couche-> erreur_recue = (float *)calloc(taille_entree, sizeof(float));
 };
 
-void dense_forward(DenseLayer *couche, float *entree){
+void dense1_forward(DenseLayer *couche, float *entree){
+    couche -> entree = entree;
+    //parcourt 10 neurones
+    //chaque neuronne a 1600 poids et 1 biais
+    for (int j = 0 ; j < couche -> nombre_neurone ; j++){
+        //initialisation avec biais du neurone --> on additionne avec le biais (un biais par neurone)
+        float somme = couche -> biais[j];
+        for (int i = 0; i < couche -> taille_entree  ; i++){
+            somme += entree[i] * couche -> poids[j* couche -> taille_entree + i ];
+        }
+        couche -> neurone_sortie[j] = somme; 
+    }
+        for(int i = 0; i < couche -> nombre_neurone ; i++){
+            dense_relu(&couche -> neurone_sortie[i]);
+
+        }
+    }
+
+void dense2_forward (DenseLayer *couche, float *entree){
+    //parcours toute les sorties et les calcul avec les poids 
+
     couche -> entree = entree;
     //parcourt 10 neurones
     //chaque neuronne a 1600 poids et 1 biais
@@ -78,23 +100,29 @@ void dense_forward(DenseLayer *couche, float *entree){
         couche -> neurone_sortie[j] = somme; 
     }
 
-    //activation du type de calcul en fonction de la nature de la couche
-    int activation_type = couche->type_calcul ; 
-    if (activation_type == RELU){
-        //fonction relu
-
-        for(int i = 0; i < couche -> nombre_neurone ; i++){
-            dense_relu(&couche -> neurone_sortie[i]);
-
-        }
-
-    }
-    if (activation_type == SOFTMAX){
-        //fonction softmax 
-        softmax(couche);
-    }
-
-
+    //fonction softmax
+    softmax(couche);
 }
 
 
+// rétropopagation
+
+void dense1_backward(DenseLayer *couche, float *erreur_recue, float taux_apprentissage){
+
+    couche -> erreur_recue = erreur_recue ; 
+    //initialiser le tableau d'erreur taille d'entrée
+    for (int i =0 ; i < couche -> taille_entree ; i++ ){
+
+
+    }
+
+
+
+}; 
+
+void dense2_backward(DenseLayer *couche, int bonne_reponse ,float taux_apprentissage){
+    //envoi un tableau d'erreur de taille d'entrée -> 128 -> nombre_neurone de Dense 1 
+
+
+
+};
