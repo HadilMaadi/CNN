@@ -169,11 +169,6 @@ int main(){
         printf("ATTENTION : la probabilite n'a pas augmente.\n");
     }
     
-
-
-
-
-
     close_training_files();
 
     return 0 ;

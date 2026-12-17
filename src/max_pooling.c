@@ -17,6 +17,10 @@ void init_max_pooling(int hauteur_entree, int largeur_entree, int canaux_entree,
     //calcul taille sortie + allocation mémoire
     size_t taille_sortie = (size_t)couche -> hauteur_sortie * couche -> largeur_sortie * couche -> canaux_sortie ; 
     couche -> sortie = (float*)malloc(taille_sortie * sizeof(float));
+
+    //retropropa
+    size_t taille_erreur = (couche ->canaux_entree * couche -> largeur_entree * couche ->hauteur_entree); 
+    couche -> erreur_recue = (float*)calloc(taille_erreur, sizeof(float)) ; 
 }
 
 
@@ -58,18 +62,62 @@ void maxpooling_forward(MaxPoolingLayer *couche, float *entree){
         
 
     }
-
-
-
-
-
 }
 
-void maxpooling_backward(){
+
+void maxpooling_backward(MaxPoolingLayer *couche,float *tableau_erreur_d1){
     
     //reduction de dimension 
     //on renvoit le gradient de la couche maxpooling vers la couche précédente
-    // retourne ( step 1 : 13x13x32 ensuite 5 x 5 x 64)
-    // garde le max de chaque bloc de 2x2 pixels
+    // garde le max de chaque bloc de 2x2 pixels --> corrigeant le pixel maximal du bloc 2x2
+
+    //initialisation du tableau erreur
+    int taille_entree = couche -> canaux_entree * couche -> hauteur_entree * couche -> largeur_entree;
+    for (int i = 0 ; i < taille_entree ; i++){
+        couche -> erreur_recue[i] = 0.0f;
+    }
+
+    //on parcours la sortie avant d'arriver à l'entrée
+    for (int c=0; c < couche -> canaux_entree ; c++){
+        for (int y_sortie = 0 ; y_sortie < couche -> hauteur_sortie ; y_sortie++){
+            for (int x_sortie = 0 ; x_sortie < couche -> largeur_sortie ; x_sortie++){
+
+                size_t index_sortie = (size_t)c* couche -> hauteur_sortie * couche -> largeur_sortie + (size_t)y_sortie * couche -> largeur_sortie  + x_sortie;
+                //on cherche le pixel max du bloc
+                int index_max = -1; 
+                float valeur_max = couche -> sortie[index_sortie]; 
+            
+                //on récupère les coordonnées du pixel d'entrée dans le tableau d'origine (avanx maxpooling)
+
+                for(int y = 0; y < 2; y++ ){
+                    for (int x = 0 ; x < 2 ; x++ ){
+
+                        //coordonnées + index du pixel
+                        int pixel_x_entree = x_sortie * couche -> stride +x ; 
+                        int pixel_y_entree = y_sortie * couche -> stride + y ; 
+
+                        int index_entree = (c*couche -> hauteur_entree * couche -> largeur_entree) + (pixel_y_entree * couche -> largeur_entree) + pixel_x_entree ; 
+                        
+                        //si le pixel correspond à la valeur max c bon on le fixe
+                        if (couche -> entree[index_entree] == valeur_max){
+                            index_max = index_entree;
+                        }
+
+                    }
+                    
+                }
+                couche -> erreur_recue[index_max] += tableau_erreur_d1[index_sortie];
+                }
+        }
+                
+
+           
+   
+
+
+    }
+
+
+
 
 }

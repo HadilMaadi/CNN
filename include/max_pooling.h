@@ -27,7 +27,7 @@ void init_max_pooling(int hauteur_entree, int largeur_entree, int canaux_entree,
 
 void maxpooling_forward( MaxPoolingLayer *couche,float *entree ); //peut-être faire passer le gradient en paramètre
 
-void maxpooling_backward(); //peut-être faire passer le gradient en paramètre
+void maxpooling_backward(MaxPoolingLayer *couche, float *tableau_erreur_d1); //peut-être faire passer le gradient en paramètre
 
 //reduction de dimension 
 // retourne ( step 1 : 13x13x32 ensuite 5 x 5 x 64)
