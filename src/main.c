@@ -1,6 +1,7 @@
 
 #include"load_mnist.h"
 #include "conv.h"
+#include "max_pooling.h"
 #include <stdio.h>
 
 // à plus grande échelle 
@@ -56,6 +57,10 @@ int main(){
     //test
 
 
+    //test max_pooling 
+    MaxPoolingLayer Pool1;
+    init_max_pooling(26,26,32,2,&Pool1);
+    maxpooling_forward();
     close_training_files();
 
     return 0 ;

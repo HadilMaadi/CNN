@@ -1,29 +1,30 @@
 #ifndef MAX_POOLING_H
 #define MAX_POOLING_H
 
-
-
 typedef struct {
-    int hauteur_entree; //ex : 28
-    int largeur_entree; //ex : 28
-    int canaux_entree; //ex: 1 
-
-    int hauteur_sortie; //calculé avec une fonction
-    int largeur_sortie; //calculé avec une fonction ?
 
     float *entree;
-    float *sortie;
+    float *sortie; 
 
-    float *gradient_entree; // ? on ne calcule pas le gradient ici ?
+    // paramètres d'entrée
+    int hauteur_entree ; 
+    int largeur_entree ;
+    int canaux_entree ;
 
-    int *indices_max; // pour créer un nv tableau de gradient_entree avec les indices des max de chaque bloc de 2x2 pixels
-}MaxPoolingLayer ;
+    // paramètre de sortie
+    int hauteur_sortie ; 
+    int largeur_sortie ; 
+    int canaux_sortie ; 
 
+    int stride; 
 
+}MaxPoolingLayer;
 
-float maxpooling_layer_forward( ); //peut-être faire passer le gradient en paramètre
+void init_max_pooling(int hauteur_entree, int largeur_entree, int canaux_entree, int stride, MaxPoolingLayer *couche);
 
-float maxpooling_layer_backward(); //peut-être faire passer le gradient en paramètre
+void maxpooling_forward( MaxPoolingLayer *couche,float *entree ); //peut-être faire passer le gradient en paramètre
+
+void maxpooling_backward(); //peut-être faire passer le gradient en paramètre
 
 //reduction de dimension 
 // retourne ( step 1 : 13x13x32 ensuite 5 x 5 x 64)
