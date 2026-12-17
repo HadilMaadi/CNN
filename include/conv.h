@@ -27,7 +27,7 @@ typedef struct {
     float *biais;
 
     // Données du forward
-    const float *entree;
+    float *entree;
     float *sortie;
 
     // Données du backward

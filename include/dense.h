@@ -3,39 +3,24 @@
 
 
 typedef struct {
-        // Configuration
-    int hauteur_entree; //ex : 28
-    int largeur_entree; //ex : 28
-    int canaux_entree; //ex: 1 
 
-    int hauteur_sortie; //calculé avec une fonction
-    int largeur_sortie; //calculé avec une fonction ?
+    int taille_entree;
+    int nombre_neurone;
 
-    // Paramètres appris
+    float *entree;
+
     float *poids;
     float *biais;
-
-    // Données du forward
-    float *entree;
-    float *sortie;
-
-    // Données du backward
-    float *gradient_poids;
-    float *gradient_biais;
-    float *gradient_entree;
+    float *neurone_sortie;
 
 
+}DenseLayer;
 
-} DenseLayer;
-
-
+//initialisation de la couche dense
+void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone) ; 
 
 // couche dense du réseau de neurones
-float dense_layer() ;
-
-
-
-
+void dense_layer(DenseLayer *couche, float *entree) ;
 
 
 #endif /* DENSE_H */
