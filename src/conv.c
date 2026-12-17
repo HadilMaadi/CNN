@@ -48,10 +48,7 @@ int conv_init(
         couche->poids[i] = alea * echelle;
     }
     //allocation mémoire des gradients --> rétropropagation
-    
-    couche -> gradient_poids = (float *)calloc(nb_poids , sizeof(float));
-    couche -> gradient_biais = (float *)calloc(nb_biais , sizeof(float));
-    couche -> gradient_entree = (float*)calloc(taille_entree, sizeof(float));
+    couche -> erreur_recue = (float*)malloc(taille_sortie * sizeof(float));
 
     //pas de free ici pour l'instant 
     return 0 ;
@@ -131,9 +128,60 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
 
 
 
-//PLUS TARD
+//repopagation
 void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float taux_apprentissage ){
     
+    //initialisation du tableau d'erreur
+    size_t taille_entree = couche -> canaux_entree * couche -> hauteur_entree * couche -> largeur_entree;
+    size_t taille_sortie = couche -> canaux_sortie * couche -> hauteur_sortie * couche -> largeur_sortie;
+
+
+    for (int i = 0; i < taille_entree ; i++){
+        couche -> erreur_recue[i] = 0.0f; 
+    }
+
+    for (int f = 0; f < couche -> canaux_entree ; f++){
+        for (int y_sortie =0; y_sortie < couche -> hauteur_sortie ; y_sortie++){
+            for (int x_sortie =0; x_sortie < couche -> largeur_sortie ; x_sortie++){
+                size_t index_sortie = ((size_t)f* couche -> canaux_sortie * couche -> hauteur_sortie * couche -> largeur_sortie)* (y_sortie * couche -> largeur_sortie) + x_sortie;
+                //sorte de relu
+                float delta = 0.0f; 
+                if (couche -> sortie[index_sortie]> 0.0f){
+                    delta = tableau_erreur_pooling[index_sortie] ; 
+                }
+            
+            if (delta == 0.0f){
+                continue; //on passe la boucle inutile d'appliquer le delta au filtre 3x3
+            }
+
+            for (int c = 0; c < couche -> canaux_entree ; c++){
+                for (int y_filtre = 0 ; y_filtre < couche -> taille_filtre ; y_filtre++){
+                    for (int x_filtre = 0 ; x_filtre < couche -> taille_filtre ; x_filtre++){
+
+                        //coordonnée pixel entree à partir des pixels de sortie
+                        int pixel_x_entree = x_sortie* couche -> stride - couche -> padding + x_filtre;
+                        int pixel_y_entree = y_sortie* couche -> stride - couche -> padding + y_filtre;
+
+                        //calcul de l'index 
+                        
+
+                    }
+                }
+
+            }
+            
+            }
+
+        }
+
+
+
+    }
+
+
+
+
+
 
 
 }
