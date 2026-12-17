@@ -125,8 +125,10 @@ int main(){
     DenseLayer dense1; 
     dense_init(&dense1, 1600,128); 
     dense_layer(&dense1,pool2.sortie);
-    
-
+    printf("\nCouche Dense 1 (%d neurones) :\n", dense1.nombre_neurone); 
+    for (int i = 0; i < dense1.nombre_neurone; i++) {
+        printf("Neurone %3d : %7.4f\n", i, dense1.neurone_sortie[i]);
+    }
     close_training_files();
 
     return 0 ;

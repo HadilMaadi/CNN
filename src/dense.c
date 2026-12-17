@@ -4,8 +4,44 @@
 #include <stdlib.h>
 
 
-void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone){
-   
+void dense_relu(float *x){
+    if (*x < 0){ 
+        *x = 0 ;
+    }
+    else { 
+        *x = *x ; 
+    }
+}
+
+void softmax(DenseLayer *couche){
+
+    //on regarde la valeur du neurone maximale
+    float valeur_max = 0.0f ; 
+    for (int i = 0 ; i < couche -> nombre_neurone ; i++){
+        if (couche -> neurone_sortie[i]> valeur_max){
+            valeur_max = couche -> neurone_sortie[i];
+        }
+    }
+
+    //calcule l'exponentielle de la soustraction de chaque sortie de neurone avec valeur_max
+    //on somme ces résultats 
+    float somme_expo = 0.0f;
+    for (int j = 0 ; j < couche -> nombre_neurone ; j++ ){
+        couche -> neurone_sortie[j] = expf(couche -> neurone_sortie[j]- valeur_max);
+        somme_expo += couche -> neurone_sortie[j]; 
+    }
+
+    //calcul des probabilités (on remettielle toute les proba sur 100 --> comme ça addition = 1)
+    for (int i = 0 ; i < couche -> nombre_neurone ; i++){
+        couche -> neurone_sortie[i] = (couche -> neurone_sortie[i])/somme_expo ; 
+
+    }
+
+
+}; 
+
+void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone, ActivationCalcul type_calcul ){
+    couche -> type_calcul = type_calcul;
     couche -> taille_entree = taille_entree;
     couche -> nombre_neurone = nombre_neurone;
 
@@ -29,8 +65,7 @@ void dense_init(DenseLayer *couche, int taille_entree, int nombre_neurone){
     couche -> neurone_sortie = (float*)malloc( nombre_neurone * sizeof(float)) ; 
 };
 
-
-void dense_layer(DenseLayer *couche, float *entree){
+void dense_forward(DenseLayer *couche, float *entree){
     couche -> entree = entree;
     //parcourt 10 neurones
     //chaque neuronne a 1600 poids et 1 biais
@@ -43,5 +78,23 @@ void dense_layer(DenseLayer *couche, float *entree){
         couche -> neurone_sortie[j] = somme; 
     }
 
+    //activation du type de calcul en fonction de la nature de la couche
+    int activation_type = couche->type_calcul ; 
+    if (activation_type == RELU){
+        //fonction relu
+
+        for(int i = 0; i < couche -> nombre_neurone ; i++){
+            dense_relu(&couche -> neurone_sortie[i]);
+
+        }
+
+    }
+    if (activation_type == SOFTMAX){
+        //fonction softmax 
+        softmax(couche);
+    }
+
 
 }
+
+
