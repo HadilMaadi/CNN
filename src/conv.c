@@ -127,7 +127,6 @@ void application_filtre_convolution (int numero_filtre, int x_sortie, int y_sort
     }
 
 
-
 //repopagation
 void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float taux_apprentissage ){
     
@@ -143,7 +142,7 @@ void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float tau
     for (int f = 0; f < couche -> nombre_filtres ; f++){
         for (int y_sortie =0; y_sortie < couche -> hauteur_sortie ; y_sortie++){
             for (int x_sortie =0; x_sortie < couche -> largeur_sortie ; x_sortie++){
-                size_t index_sortie = ((size_t) couche -> canaux_sortie * couche -> hauteur_sortie * couche -> largeur_sortie)+(y_sortie * couche -> largeur_sortie) + x_sortie;
+                size_t index_sortie = (size_t)f * (couche->hauteur_sortie * couche->largeur_sortie) + (size_t)y_sortie * couche->largeur_sortie + x_sortie;
                 //sorte de relu
                 float delta = 0.0f; 
                 if (couche -> sortie[index_sortie]> 0.0f){
@@ -187,13 +186,6 @@ void conv_backward( ConvLayer *couche, float *tableau_erreur_pooling , float tau
         }
 
     }
-
-    
-
-
-
-
-
 
 
 }

@@ -157,7 +157,7 @@ int main(){
     printf("Exemple erreur dense1 -> pool2  (case 0)    : %.6f\n", dense1.erreur_recue[0]);
 
     // --- TEST : on relance le forward sur la même image ---   
-    dense1_forward(&dense1, pool2.sortie); // (remplace pool2.sortie par le nom de ton tableau d'entrée de dense1)
+    dense1_forward(&dense1, pool2.sortie); 
     dense2_forward(&dense2, dense1.neurone_sortie);
 
     float proba_apres = dense2.neurone_sortie[label];
@@ -194,7 +194,47 @@ int main(){
         taille_totale,
         pool2.canaux_sortie * pool2.hauteur_sortie * pool2.largeur_sortie);
 
+    conv_backward(&conv2,pool2.erreur_recue,LEARNING_RATE); 
+    maxpooling_backward(&pool1,conv2.erreur_recue) ; 
+    conv_backward(&conv1,pool1.erreur_recue, LEARNING_RATE); 
+    // 1. Vérification rapide de conv2.erreur_recue (taille attendue : 13x13x32 = 5408)
+int taille_conv2_err = conv2.canaux_entree * conv2.hauteur_entree * conv2.largeur_entree;
+int non_nuls_conv2 = 0;
+float min_c2 = 0.0f, max_c2 = 0.0f;
+for (int i = 0; i < taille_conv2_err; i++) {
+    float v = conv2.erreur_recue[i];
+    if (v != 0.0f) non_nuls_conv2++;
+    if (v < min_c2) min_c2 = v;
+    if (v > max_c2) max_c2 = v;
+}
+printf("\n--- TEST CONV2 BACKWARD ---\n");
+printf("Non nuls : %d / %d | Min : %.6f | Max : %.6f\n",
+       non_nuls_conv2, taille_conv2_err, min_c2, max_c2);
 
+// 2. Vérification de pool1.erreur_recue (taille attendue : 26x26x32 = 21632)
+int taille_pool1_err = pool1.canaux_entree * pool1.hauteur_entree * pool1.largeur_entree;
+int non_nuls_pool1 = 0;
+for (int i = 0; i < taille_pool1_err; i++) {
+    if (pool1.erreur_recue[i] != 0.0f) non_nuls_pool1++;
+}
+    printf("\n--- TEST MAXPOOLING1 BACKWARD ---\n");
+    printf("Non nuls : %d / %d (max attendu : %d)\n",
+       non_nuls_pool1, taille_pool1_err,
+       pool1.canaux_sortie * pool1.hauteur_sortie * pool1.largeur_sortie);
+
+    // 3. Vérification de conv1.erreur_recue (taille attendue : 28x28x1 = 784)
+    int taille_conv1_err = conv1.canaux_entree * conv1.hauteur_entree * conv1.largeur_entree;
+    int non_nuls_conv1 = 0;
+    float min_c1 = 0.0f, max_c1 = 0.0f;
+    for (int i = 0; i < taille_conv1_err; i++) {
+        float v = conv1.erreur_recue[i];
+        if (v != 0.0f) non_nuls_conv1++;
+        if (v < min_c1) min_c1 = v;
+        if (v > max_c1) max_c1 = v;
+    }
+    printf("\n--- TEST CONV1 BACKWARD ---\n");
+    printf("Non nuls : %d / %d | Min : %.6f | Max : %.6f\n",
+       non_nuls_conv1, taille_conv1_err, min_c1, max_c1);
     close_training_files();
 
     return 0 ;
