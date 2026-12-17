@@ -2,6 +2,7 @@
 #include"load_mnist.h"
 #include "conv.h"
 #include "max_pooling.h"
+#include "dense.h"
 #include <stdio.h>
 
 // à plus grande échelle 
@@ -121,7 +122,10 @@ int main(){
         printf("\n");
     }
 
-
+    DenseLayer dense1; 
+    dense_init(&dense1, 1600,128); 
+    dense_layer(&dense1,pool2.sortie);
+    
 
     close_training_files();
 
